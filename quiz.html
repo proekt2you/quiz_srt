@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Quiz</title>
+<style>
+@font-face{font-family:'Gotham';src:local('Gotham'),local('Gotham-Book'),local('Gotham SSm A'),local('Gotham SSm B');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Gotham';src:local('Gotham-Medium'),local('Gotham SSm A Medium'),local('Gotham SSm B Medium');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Gotham';src:local('Gotham-Bold'),local('Gotham-Bold SSm A'),local('Gotham-Bold SSm B');font-weight:700;font-style:normal;font-display:swap}
+:root{--bg-body:#fff;--bg-card:#fff;--bg-option:#fafafa;--text-primary:#333;--text-secondary:#666;--border:#e6e6e6;--haivision-blue:#1B75BC;--haivision-orange:#F26522;--success:#28a745;--danger:#dc3545;--exp-bg:#fff3cd;--exp-text:#856404}
+[data-theme="dark"]{--bg-body:linear-gradient(135deg,#0a1929 0%,#0d2137 100%);--bg-card:linear-gradient(135deg,#0d2137 0%,#133047 100%);--bg-option:linear-gradient(135deg,#0a1929 0%,#0d2137 100%);--text-primary:#fff;--text-secondary:#d0d0d0;--border:#1a3a52;--haivision-blue:#1B75BC;--haivision-orange:#F26522;--success:#28a745;--danger:#dc3545;--exp-bg:#0a1929;--exp-text:#ffd700}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Gotham','Segoe UI',sans-serif;background:var(--bg-body);color:var(--text-primary);display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;padding:15px;line-height:1.6;font-size:16px;transition:background .3s,color .3s;word-wrap:break-word;overflow-wrap:break-word}
+.quiz-container{background:var(--bg-card);border-radius:4px;box-shadow:0 4px 20px rgba(0,0,0,.15);width:100%;max-width:700px;padding:32px;border-top:4px solid var(--haivision-blue);border:1px solid var(--border);transition:background .3s,border-color .3s;word-wrap:break-word;overflow-wrap:break-word}
+.quiz-title{text-align:center;font-size:22px;font-weight:700;color:var(--haivision-blue);margin-bottom:28px;font-family:'Gotham',sans-serif;letter-spacing:1px;text-transform:uppercase;word-break:break-word}
+.progress-bar{background:var(--border);height:5px;border-radius:2px;margin-bottom:28px;overflow:hidden}
+.progress-fill{background:linear-gradient(90deg,var(--haivision-blue) 0%,#0d5a8a 100%);height:100%;transition:width .3s}
+.question-counter{font-size:13px;color:var(--haivision-blue);font-weight:600;margin-bottom:18px;text-transform:uppercase;letter-spacing:.5px}
+.question{font-size:19px;font-weight:700;color:var(--text-primary);margin-bottom:28px;line-height:1.5;word-break:break-word;overflow-wrap:break-word;hyphens:auto}
+.options{display:flex;flex-direction:column;gap:11px}
+.option{background:var(--bg-option);border:1px solid var(--border);border-radius:3px;padding:15px 17px;cursor:pointer;transition:all .2s;display:flex;align-items:flex-start;gap:13px;word-wrap:break-word}
+.option:hover{border-color:var(--haivision-blue)}
+.option.correct{border-color:var(--success);background:linear-gradient(135deg,var(--bg-option) 0%,rgba(40,167,69,.1) 100%)}
+.option.incorrect{border-color:var(--danger);background:linear-gradient(135deg,var(--bg-option) 0%,rgba(220,53,69,.1) 100%)}
+.option input[type="radio"],.option input[type="checkbox"]{width:18px;height:18px;accent-color:var(--haivision-blue);cursor:pointer;margin-top:2px}
+.option-text{font-size:15px;color:var(--text-secondary);line-height:1.5;flex:1;word-break:break-word;overflow-wrap:break-word}
+.option-explanation{margin-top:11px;padding:11px 13px;background:var(--exp-bg);border-left:3px solid var(--haivision-orange);border-radius:3px;font-size:13px;color:var(--exp-text);display:none;animation:fadeIn .3s;width:100%;word-break:break-word}
+.option-explanation.show{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.explanation-icon{margin-right:7px;font-size:14px}
+.btn{background:var(--haivision-blue);color:#fff;border:none;padding:15px 26px;border-radius:3px;font-size:15px;font-weight:600;cursor:pointer;width:100%;margin-top:28px;transition:background .2s}
+.btn:hover:not(:disabled){background:#0d5a8a}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{background:#adb5bd;cursor:not-allowed}
+.result-container{text-align:center;padding:32px 22px}
+.result-title{font-size:29px;font-weight:700;color:var(--haivision-blue);margin-bottom:17px;text-transform:uppercase}
+.result-score{font-size:44px;font-weight:700;color:var(--haivision-blue);margin:22px 0}
+.result-message{font-size:17px;color:var(--text-secondary);margin-bottom:28px;word-break:break-word}
+.hidden{display:none!important}
+@media(max-width:600px){.quiz-container{padding:26px 21px}.question{font-size:18px}.option{padding:13px 15px}.option-text{font-size:14px}.btn{padding:14px 22px;font-size:14px}}
+@media(max-width:400px){.quiz-container{padding:20px 15px}.question{font-size:16px}.option-text{font-size:13px}.quiz-title{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="quiz-container">
+<h1 class="quiz-title">Quiz</h1>
+<div id="quiz-content">
+<div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+<div class="question-counter" id="question-counter">Question 1 of 0</div>
+<div class="question" id="q-text"></div>
+<div class="options" id="options-container"></div>
+<button class="btn" id="action-btn" onclick="handleAction()" disabled>Submit Answer</button>
+</div>
+<div id="result-container" class="result-container hidden">
+<h2 class="result-title">Completed</h2>
+<div class="result-score"><span id="score-val">0</span>/<span id="total-val">0</span></div>
+<p class="result-message" id="result-message"></p>
+<button class="btn" onclick="location.reload()">Retake</button>
+</div>
+</div>
+<script>
+const rawQuestions=[{"question":"What maximum percentage of packet loss in the channel can the SRT protocol compensate for with proper Latency and Overhead settings?","type":"single","options":["1-2%","5-7%","10-15%","50%","75%","90-99%"],"correct":[3],"explanations":{"3":"The theoretical threshold is 50%. At a higher percentage, more than half of the retransmitted data will again be lost, which will not allow full recovery of losses."}},{"question":"How does the SRT protocol affect the quality of transmitted video and audio?","type":"single","options":["The protocol is not responsible for video or audio quality; this is handled by codecs and their settings.","Depends on SRT connection settings: buffer and overhead.","Depends on current packet loss in the channel; the more loss, the worse the video and audio quality.","Depends on the SRT protocol version. Quality is significantly better in the latest versions."],"correct":[0]},{"question":"Imagine you need to set up SRT stream delivery over cable Internet between Astana and Istanbul. What SRT Latency can you expect as minimally acceptable for stable operation, if packet loss in the channel is <1% and ping between points is 40 ms?","type":"single","options":["20 ms","40 ms","80 ms","160 ms","320 ms","640 ms","1 s","4 s","8 s"],"correct":[3],"explanations":{"3":"The basic recommendation for Latency in SRT is 3-4 times the RTT (Round Trip Time). RTT=Ping. 3(4)x40 = 120(160). We take with a margin from the options = 160 ms."}},{"question":"You configured an SRT connection with Latency of 1000 ms, and during the broadcast the physical delay in the channel increased from 100 ms to 300 ms. How will this affect the broadcast?","type":"single","options":["The connection buffer will handle the spike; there will be no broadcast interruption.","There will be frame drops due to lost packets during protocol compensation.","The session will restart, causing video interruption and loss of stream segment (200 msec).","The session will be terminated; you will need to restart the stream."],"correct":[0],"explanations":{"0":"SRT will handle an increase in physical delay if it does not exceed the size of the specified Latency buffer."}},{"question":"How does basic ARQ loss compensation work in a standard SRT broadcast between the transmitting side (TX) and receiving side (RX)?","type":"single","options":["TX waits for confirmation of packet group receipt from RX; if not received, it repeats transmission.","TX receives the number of each lost packet from RX and resends it in the general transmission queue.","TX receives the number of each lost packet from RX and resends it above the main queue.","TX transmits redundant symbols, with which RX reconstructs lost packets.","RX selects packets closest in value to replace missing ones from TX."],"correct":[2]},{"question":"If you are setting up SRT transmission between devices from different manufacturers, you need to:","type":"single","options":["Ensure that SRT protocol versions on both devices are the same, otherwise the connection will not work.","Switch the device with the newer version to 'Basic Version Support' mode.","Switch both devices to 'Basic Version Support' mode.","The connection will occur anyway; the lower protocol version will be used."],"correct":[3]},{"question":"You configured SRT stream delivery and set Latency to 250 ms. You noticed on the graph that RTT is fluctuating and there is a risk that the 250 ms buffer may not be enough at some point. What will happen if you change Latency to 500 ms on one side during the broadcast?","type":"single","options":["The buffer will gradually increase to the new value; there will be no interruption.","There will be an interruption when increasing the buffer; it's better to wait for a break.","The session will stop until you fix the Latency value on the other side of the link to match.","You cannot change Latency until you stop the link."],"correct":[1],"explanations":{"1":"In fact, when changing SRT Latency, the session restarts with new parameters."}},{"question":"You need to set up a broadcast for a critically important event. To increase transmission reliability in SRT, there is a Path Redundancy (Active-Active) function that suggests having 2 or more Internet lines (ISP) at locations. How does it work?","type":"single","options":["When ISP1 fails, transmission automatically switches to another device operating through ISP2.","When ISP1 fails, the device automatically switches to another Internet channel ISP2.","When ISP1 fails, there is a seamless transition between the main device (ISP1) and the backup (ISP2).","When ISP1 fails, the device will seamlessly continue operating on ISP2."],"correct":[3]},{"question":"The SRT protocol (version 1.5 and higher) natively supports SRT Bonding connection technology (Path Redundancy in Haivision products), allowing connection of two or more internet channels for video transmission. How does it work in Broadcast mode (or Active/Active)?","type":"single","options":["Stream packets are dynamically distributed between channels depending on RTT, loss, and additional metrics.","Stream packets are distributed in equal proportion between channels.","Stream packets are duplicated and identical packets are transmitted through all connected channels simultaneously.","Stream packets are transmitted through the main channel, and in case of problems or failure - through the backup."],"correct":[2],"explanations":{"2":"Identical packets are transmitted in parallel across all channels, and the receiver accepts the packet from whichever channel it arrives first. Seamless redundancy is provided according to the SMPTE-2022-7 standard"}},{"question":"Select the option where all listed protocols are designed for video transmission over the public Internet","type":"single","options":["TS-UDP, SRT, RIST, WHIP, RTP, RTMP, RTSP, MPEG-DASH, HLS, WebRTC, NDI HX","SRT, RTP with FEC, RTMP, ST2110, MPEG-DASH, HLS, WebRTC, NDI HB, NDI 5/6 (Bridge), Zixi, TS-UDP","RIST, WHIP, RTP, RTSP, ST2110, HLS, WebRTC, NDI HX, Zixi, RTMP, TS-UDP","TS-UDP, SRT, RTP, RTMP, RTSP, MPEG-DASH, HLS, NDI HB, NDI 5/6 (Bridge), WebRTC, Zixi","SRT, RIST, WHIP, RTMP, RTSP, MPEG-DASH, WebRTC, NDI 5/6 (Bridge), Zixi, HLS","TS-UDP, RTP, RTP with FEC, RTMP, RTSP, ST2110, MPEG-DASH, HLS, WebRTC, NDI HB, NDI 5/6 (Bridge)"],"correct":[4],"explanations":{"4":"All protocols listed in option 5 are based on TCP or have an additional loss compensation mechanism."}}];
+let currentQIndex=0,score=0,shuffledQuestions=[],userSelection=[],answerSubmitted=false;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function initQuiz(){
+shuffledQuestions=shuffle([...rawQuestions]);
+shuffledQuestions.forEach(q=>{
+q.shuffledOptions=q.options.map((opt,idx)=>({text:opt,originalIndex:idx,isCorrect:q.correct.includes(idx)}));
+q.shuffledOptions=shuffle(q.shuffledOptions);
+});
+document.getElementById('total-val').innerText=shuffledQuestions.length;
+renderQuestion();
+}
+function renderQuestion(){
+answerSubmitted=false;
+const q=shuffledQuestions[currentQIndex];
+document.getElementById('question-counter').innerText='Question '+(currentQIndex+1)+' of '+shuffledQuestions.length;
+document.getElementById('q-text').innerText=q.question;
+document.getElementById('action-btn').innerText='Submit Answer';
+document.getElementById('action-btn').disabled=true;
+const progress=(currentQIndex/shuffledQuestions.length)*100;
+document.getElementById('progress-fill').style.width=progress+'%';
+const container=document.getElementById('options-container');
+container.innerHTML='';
+userSelection=[];
+const inputType=q.type==='single'?'radio':'checkbox';
+const groupName='opt-'+currentQIndex;
+q.shuffledOptions.forEach((opt,idx)=>{
+const optionDiv=document.createElement('div');
+optionDiv.className='option';
+optionDiv.dataset.idx=idx;
+const label=document.createElement('label');
+label.style.display='flex';label.style.alignItems='flex-start';label.style.gap='13px';label.style.width='100%';
+label.innerHTML='<input type="'+inputType+'" name="'+groupName+'" value="'+idx+'" onchange="onOptionChange(this)" style="margin-top:2px"><span class="option-text">'+opt.text+'</span>';
+optionDiv.appendChild(label);
+const explanationDiv=document.createElement('div');
+explanationDiv.className='option-explanation';
+explanationDiv.id='explanation-'+idx;
+explanationDiv.innerHTML='<span class="explanation-icon">💡</span><span class="explanation-text"></span>';
+optionDiv.appendChild(explanationDiv);
+container.appendChild(optionDiv);
+});
+}
+function onOptionChange(cb){
+if(answerSubmitted)return;
+const inputs=document.querySelectorAll('input[name="opt-'+currentQIndex+'"]:checked');
+userSelection=Array.from(inputs).map(i=>parseInt(i.value));
+document.querySelectorAll('.option').forEach(l=>l.classList.remove('selected'));
+if(cb.checked)cb.closest('.option').classList.add('selected');
+document.getElementById('action-btn').disabled=!userSelection.length;
+}
+function handleAction(){
+if(!answerSubmitted){checkAnswer();}else{nextQuestion();}
+}
+function checkAnswer(){
+answerSubmitted=true;
+const q=shuffledQuestions[currentQIndex];
+const correctIndices=q.shuffledOptions.map((o,i)=>o.isCorrect?i:-1).filter(i=>i!==-1);
+let isCorrect=false;
+if(q.type==='single'){isCorrect=userSelection[0]===correctIndices[0];}
+else{const su=[...userSelection].sort((a,b)=>a-b),sc=[...correctIndices].sort((a,b)=>a-b);isCorrect=JSON.stringify(su)===JSON.stringify(sc);}
+document.querySelectorAll('.option').forEach((lbl,idx)=>{
+const opt=q.shuffledOptions[idx];
+if(opt.isCorrect){
+lbl.classList.add('correct');
+if(!userSelection.includes(idx)){
+const originalIdx=opt.originalIndex;
+if(q.explanations&&q.explanations[originalIdx]){
+const expDiv=document.getElementById('explanation-'+idx);
+if(expDiv){expDiv.querySelector('.explanation-text').innerText=q.explanations[originalIdx];expDiv.classList.add('show');}
+}
+}
+}else if(userSelection.includes(idx)){lbl.classList.add('incorrect');}
+lbl.querySelectorAll('input').forEach(inp=>inp.disabled=true);
+});
+if(isCorrect)score++;
+document.getElementById('action-btn').innerText='Next →';
+document.getElementById('action-btn').disabled=false;
+if(currentQIndex===shuffledQuestions.length-1){document.getElementById('action-btn').innerText='See Results →';}
+}
+function nextQuestion(){currentQIndex++;if(currentQIndex<shuffledQuestions.length)renderQuestion();else showResult();}
+function showResult(){
+document.getElementById('quiz-content').classList.add('hidden');
+document.getElementById('result-container').classList.remove('hidden');
+document.getElementById('score-val').innerText=score;
+const p=(score/shuffledQuestions.length)*100;
+document.getElementById('result-message').innerText=p===100?'Perfect!':p>=70?'Great job!':p>=40?'Good effort':'Keep learning';
+}
+initQuiz();
+</script>
+</body>
+</html>
